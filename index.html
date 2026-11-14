@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Study Planner</title>
+  </head>
+  <body>
+    <h1>Study Planner</h1>
+
+    <section>
+      <h2>Add a task</h2>
+      <form id="task-form" novalidate>
+        <p>
+          <label for="title">Title</label>
+          <input id="title" name="title" type="text" placeholder="Read chapter 3" />
+        </p>
+        <p>
+          <label for="course">Course</label>
+          <input id="course" name="course" type="text" placeholder="DCIT323" />
+        </p>
+        <p>
+          <label for="due">Due date</label>
+          <input id="due" name="due" type="date" />
+        </p>
+        <p>
+          <label for="priority">Priority</label>
+          <select id="priority" name="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </p>
+        <button type="submit">Add task</button>
+      </form>
+      <div id="errors" role="alert"></div>
+    </section>
+
+    <section>
+      <h2>Your tasks</h2>
+      <p>
+        <label for="filter-status">Show</label>
+        <select id="filter-status">
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="done">Done</option>
+        </select>
+
+        <label for="filter-course">Course</label>
+        <select id="filter-course">
+          <option value="all">All courses</option>
+        </select>
+
+        <label for="search">Search</label>
+        <input id="search" type="search" placeholder="Search titles" />
+
+        <label for="sort-by">Sort by</label>
+        <select id="sort-by">
+          <option value="due">Due date</option>
+          <option value="priority">Priority</option>
+          <option value="title">Title</option>
+        </select>
+      </p>
+      <ul id="task-list"></ul>
+    </section>
+
+    <section>
+      <h2>Statistics</h2>
+      <div id="stats"></div>
+    </section>
+
+    <script src="logic.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
