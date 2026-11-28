@@ -1,84 +1,207 @@
-// DCIT323 Lab 2: Study Planner — logic.js (Part 2)
-//
-// Pure functions only. Nothing in this file may touch the page (no document),
-// call console.log in your final version, or read the clock (no Date.now() or
-// new Date() with no arguments): today's date is always passed in.
-// Never change an input: always return a new array or a new object.
-// Do not change the function names or their parameters.
-//
-// A task looks like this:
-// { id: 1, title: "Read chapter 3", course: "DCIT323", due: "2026-11-20", priority: "high", done: false }
+// DCIT323 Lab 2: Study Planner
+// Part 2: JavaScript Logic
 
-// Returns a function. Each call of the returned function gives the next number,
-// beginning at `start` (default 1). Uses a closure: two generators never share a count.
-// Example: const nextId = createIdGenerator(); nextId(); // 1   nextId(); // 2
+// 1. Create ID Generator
 function createIdGenerator(start = 1) {
-  // TODO
+  let id = start;
+
+  return function () {
+    return id++;
+  };
 }
 
-// Returns an array of error messages: an empty array when `input` is valid.
-// One clear message per problem, e.g. "Title must be 3 to 60 characters".
-// Checks title (3 to 60 characters after trimming), course (4 capital letters then
-// 3 digits, e.g. "DCIT323"), due (YYYY-MM-DD) and priority ("low", "medium" or "high").
-// Does not check id or done. Only the number of messages is marked, not their wording.
+// 2. Validate Task
 function validateTask(input) {
-  // TODO
+  const errors = [];
+
+  if (!input || typeof input !== "object") {
+    return ["Task information is required"];
+  }
+
+  // Validate title
+  const title = typeof input.title === "string" ? input.title.trim() : "";
+
+  if (title.length < 3 || title.length > 60) {
+    errors.push("Title must be 3 to 60 characters");
+  }
+
+  // Validate course
+  if (
+    typeof input.course !== "string" ||
+    !/^[A-Z]{4}[0-9]{3}$/.test(input.course)
+  ) {
+    errors.push("Course must contain 4 capital letters followed by 3 digits");
+  }
+
+  // Validate due date
+  const due = input.due;
+
+  if (
+    typeof due !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(due)
+  ) {
+    errors.push("Due date must be in YYYY-MM-DD format");
+  } else {
+    const [year, month, day] = due.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day
+    ) {
+      errors.push("Due date must be a valid calendar date");
+    }
+  }
+
+  // Validate priority
+  if (!["low", "medium", "high"].includes(input.priority)) {
+    errors.push("Priority must be low, medium or high");
+  }
+
+  return errors;
 }
 
-// Returns a new task object made from `input` ({ title, course, due, priority }).
-// `nextId` is a function from createIdGenerator: call it to get the id.
-// Trims the title and sets done to false. Does not validate: the caller validates first.
+// 3. Create Task
 function createTask(input, nextId) {
-  // TODO
+  return {
+    id: nextId(),
+    title: input.title.trim(),
+    course: input.course,
+    due: input.due,
+    priority: input.priority,
+    done: false
+  };
 }
 
-// Returns a new array with `task` at the end. The original array is unchanged.
+// 4. Add Task
 function addTask(tasks, task) {
-  // TODO
+  return [...tasks, task];
 }
 
-// Returns a new array in which the task with this id has `done` flipped, as a new object.
-// All other tasks are unchanged. An unknown id returns an equal copy.
+// 5. Toggle Task
 function toggleTask(tasks, id) {
-  // TODO
+  return tasks.map((task) =>
+    task.id === id
+      ? { ...task, done: !task.done }
+      : task
+  );
 }
 
-// Returns a new array without the task with this id.
+// 6. Delete Task
 function deleteTask(tasks, id) {
-  // TODO
+  return tasks.filter((task) => task.id !== id);
 }
 
-// Returns a new array in which `changes` are merged into the task with this id.
-// The id can never be changed, even if `changes` contains one.
+// 7. Update Task
 function updateTask(tasks, id, changes) {
-  // TODO
+  return tasks.map((task) =>
+    task.id === id
+      ? { ...task, ...changes, id: task.id }
+      : task
+  );
 }
 
-// Returns true only if the task is not done and its due date is before `today`
-// ("YYYY-MM-DD"). Dates in this format can be compared as strings.
+// 8. Check Overdue Task
 function isOverdue(task, today) {
-  // TODO
+  return !task.done && task.due < today;
 }
 
-// Returns a new array of the tasks that match all three options:
-//   status: "all", "pending" or "done"
-//   course: a course code, or "all"
-//   query:  text that must appear anywhere in the title, ignoring case and surrounding spaces
-function filterTasks(tasks, options) {
-  // TODO
+// 9. Filter Tasks
+function filterTasks(tasks, options = {}) {
+  const status = options.status ?? "all";
+  const course = options.course ?? "all";
+  const query = (options.query ?? "").trim().toLowerCase();
+
+  return tasks.filter((task) => {
+    const matchesStatus =
+      status === "all" ||
+      (status === "pending" && !task.done) ||
+      (status === "done" && task.done);
+
+    const matchesCourse =
+      course === "all" || task.course === course;
+
+    const matchesQuery =
+      task.title.toLowerCase().includes(query);
+
+    return matchesStatus && matchesCourse && matchesQuery;
+  });
 }
 
-// Returns a new sorted array. `by` is "due", "priority" or "title".
-// Priority puts high before medium before low. Ties are broken by due date, then by title.
-// The original array keeps its order (remember that sort changes the array it is called on).
+// 10. Sort Tasks
 function sortTasks(tasks, by) {
-  // TODO
+  const priorityOrder = {
+    high: 1,
+    medium: 2,
+    low: 3
+  };
+
+  const sortedTasks = [...tasks];
+
+  return sortedTasks.sort((a, b) => {
+    let comparison = 0;
+
+    if (by === "due") {
+      comparison = a.due.localeCompare(b.due);
+    } else if (by === "priority") {
+      comparison =
+        priorityOrder[a.priority] - priorityOrder[b.priority];
+    } else if (by === "title") {
+      comparison = a.title.localeCompare(b.title);
+    }
+
+    // Tie-break using due date, then title
+    if (comparison === 0 && by !== "due") {
+      comparison = a.due.localeCompare(b.due);
+    }
+
+    if (comparison === 0) {
+      comparison = a.title.localeCompare(b.title);
+    }
+
+    return comparison;
+  });
 }
 
-// Returns { total, done, pending, overdue, percentDone, byCourse }.
-// percentDone is a whole number (use Math.round), and 0 when there are no tasks.
-// byCourse counts tasks per course, e.g. { DCIT323: 3, DCIT301: 1 }.
-// Must use reduce at least once.
+// 11. Get Statistics
 function getStats(tasks, today) {
-  // TODO
+  const result = tasks.reduce(
+    (stats, task) => {
+      stats.total++;
+
+      if (task.done) {
+        stats.done++;
+      } else {
+        stats.pending++;
+
+        if (task.due < today) {
+          stats.overdue++;
+        }
+      }
+
+      if (!stats.byCourse[task.course]) {
+        stats.byCourse[task.course] = 0;
+      }
+
+      stats.byCourse[task.course]++;
+
+      return stats;
+    },
+    {
+      total: 0,
+      done: 0,
+      pending: 0,
+      overdue: 0,
+      percentDone: 0,
+      byCourse: {}
+    }
+  );
+
+  result.percentDone =
+    result.total === 0
+      ? 0
+      : Math.round((result.done / result.total) * 100);
+
+  return result;
 }
