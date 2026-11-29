@@ -1,0 +1,1 @@
+This note was created from my second Git clone for the DCIT323 Lab 2 assignment.
